@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Happy Birthday!</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(to bottom, #ffe6f2, #ff99cc);
+            overflow: hidden;
+            margin: 0;
+            height: 100vh;
+        }
+
+        h1 {
+            font-size: 50px;
+            margin-top: 30px;
+            color: #ff3366;
+            animation: colorChange 3s infinite alternate;
+        }
+
+        #greeting {
+            font-size: 30px;
+            margin-top: 20px;
+            animation: colorChange 2s infinite alternate;
+        }
+
+        form {
+            margin-top: 20px;
+        }
+
+        input[type="text"], input[type="date"] {
+            padding: 10px;
+            font-size: 16px;
+            margin: 5px;
+        }
+
+        input[type="submit"] {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        @keyframes colorChange {
+            0% { color: #ff3366; }
+            50% { color: #ffcc00; }
+            100% { color: #33ccff; }
+        }
+
+        .balloon, .heart {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .balloon {
+            border-radius: 50%;
+            opacity: 0.9;
+            animation: floatUp linear infinite;
+        }
+
+        .heart {
+            width: 30px;
+            height: 30px;
+            background: red;
+            transform: rotate(-45deg);
+            animation: floatHeart linear infinite;
+        }
+
+        .heart::before, .heart::after {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: red;
+            border-radius: 50%;
+        }
+
+        .heart::before { top: -15px; left: 0; }
+        .heart::after { left: 15px; top: 0; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh); }
+            100% { transform: translateY(-100px); }
+        }
+
+        @keyframes floatHeart {
+            0% { transform: translateY(100vh) rotate(0deg); opacity:1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity:0; }
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎉 Birthday Surprise! 🎉</h1>
+
+    <form id="birthdayForm">
+        Your Name: <input type="text" id="name" required><br>
+        Birthday: <input type="date" id="birthday" required><br>
+        Enter your GF name (in case you forget, Angel ho hai fere): 
+        <input type="text" id="gfName"><br><br>
+        <input type="submit" value="Check">
+    </form>
+
+    <h2 id="greeting"></h2>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <script>
+        // ----------------- Confetti -----------------
+        const canvas = document.getElementById('confettiCanvas');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const ctx = canvas.getContext('2d');
+        let confetti = [];
+
+        function random(min,max){ return Math.random()*(max-min)+min; }
+
+        function createConfetti(){
+            for(let i=0;i<200;i++){
+                confetti.push({
+                    x: random(0,canvas.width),
+                    y: random(-canvas.height,0),
+                    r: random(2,6),
+                    d: random(2,5),
+                    color: `hsl(${random(0,360)},100%,50%)`
+                });
+            }
+        }
+
+        function drawConfetti(){
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            for(let i=0;i<confetti.length;i++){
+                let c = confetti[i];
+                ctx.beginPath();
+                ctx.arc(c.x,c.y,c.r,0,Math.PI*2);
+                ctx.fillStyle=c.color;
+                ctx.fill();
+                c.y+=c.d;
+                if(c.y>canvas.height){
+                    c.y=random(-canvas.height,0);
+                    c.x=random(0,canvas.width);
+                }
+            }
+            requestAnimationFrame(drawConfetti);
+        }
+
+        createConfetti();
+        drawConfetti();
+
+        // ----------------- Hearts Animation -----------------
+        function createHearts(){
+            for(let i=0;i<30;i++){
+                let heart = document.createElement('div');
+                heart.className='heart';
+                heart.style.left = random(0, window.innerWidth)+'px';
+                heart.style.animationDuration = random(4,8)+'s';
+                heart.style.width = random(20,40)+'px';
+                heart.style.height = random(20,40)+'px';
+                document.body.appendChild(heart);
+            }
+        }
+
+        // ----------------- Birthday Logic -----------------
+        const form = document.getElementById('birthdayForm');
+        form.addEventListener('submit', function(e){
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const birthday = new Date(document.getElementById('birthday').value);
+            let gfName = document.getElementById('gfName').value.trim();
+            if(!gfName) gfName="Angel"; // default if empty
+            const today = new Date();
+            const greetingEl = document.getElementById('greeting');
+
+            greetingEl.style.display="block";
+
+            greetingEl.innerHTML = `🎉 Happy Birthday, ${name}! AKA ${gfName} 💖<br>MAY ALL YOUR DREAMS COME TRUE AND LOVE YOUUU ❤️❤️❤️`;
+            createHearts();
+        });
+    </script>
+</body>
+</html>
